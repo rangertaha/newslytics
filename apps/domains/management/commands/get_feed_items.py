@@ -19,7 +19,7 @@ from langdetect import detect
 import feedparser
 
 from apps.domains.models import Domain, Crawl, Feed
-from apps.articles.models import Article, Language, Keyword
+from apps.articles.models import Article, Language
 from apps.places.models import Place
 from apps.people.models import Person
 
@@ -40,7 +40,8 @@ class Command(BaseCommand):
             article.build()
             self.save(datetime, article)
         except Exception as e:
-            print e
+            pass
+            # print e
 
     def save(self, dtime, article):
         language, created = Language.objects.get_or_create(
@@ -70,7 +71,7 @@ class Command(BaseCommand):
         # for location in self._locations(article):
         #     article.places.add(location)
 
-        print atcl.title
+        # print atcl.title
         atcl.save()
 
     def _published(self, article, dtime):
@@ -91,10 +92,10 @@ class Command(BaseCommand):
             person, created = Person.objects.get_or_create(first=author)
             yield person
 
-    def _keywords(self, article):
-        for keyword in article.keywords:
-            word, created = Keyword.objects.get_or_create(word=keyword)
-            yield word
+    # def _keywords(self, article):
+    #     for keyword in article.keywords:
+    #         word, created = Keyword.objects.get_or_create(word=keyword)
+    #         yield word
 
     def _locations(self, article):
         # for location in ?:
