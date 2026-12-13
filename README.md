@@ -12,13 +12,13 @@ over all of it.
 
 ## How it works
 
-1. **Load domains** — seed the database with news-site domains from a text file.
-2. **Discover feeds** — crawl each domain for RSS/Atom feed URLs.
-3. **Fetch articles** — pull feed entries and full articles
+1. Load domains: seed the database with news-site domains from a text file.
+2. Discover feeds: crawl each domain for RSS/Atom feed URLs.
+3. Fetch articles: pull feed entries and full articles
    ([newspaper4k](https://github.com/AndyTheFactory/newspaper4k)), extracting
    title, text, authors, publish date, and language.
-4. **Analyze** — score article sentiment with VADER.
-5. **Browse** — explore articles, domains, people, and crawl history in the web
+4. Analyze: score article sentiment with VADER.
+5. Browse: explore articles, domains, people, and crawl history in the web
    UI or the admin.
 
 ## Apps
@@ -32,12 +32,12 @@ over all of it.
 | `objects`  | Generic "things" referenced by articles                               |
 | `crawling` | Crawl runs, results, and domain groups                                |
 | `analysis` | Analysis commands (sentiment scoring)                                 |
-| `streams`  | Real-time stream channels (dormant — the Satori service was shut down)|
+| `streams`  | Real-time stream channels (dormant, the Satori service was shut down)|
 
 ## Requirements
 
 - Python 3.10+
-- PostgreSQL (required — several models use `ArrayField`)
+- PostgreSQL (required, several models use `ArrayField`)
 
 ## Quickstart
 
@@ -122,7 +122,7 @@ WhiteNoise; you must provide `DJANGO_SECRET_KEY` and `DJANGO_ALLOWED_HOSTS`.
 ## Security note
 
 `newspaper4k` currently pins `lxml < 6`, but lxml releases before 6.1 are
-vulnerable to PYSEC-2026-87 (XXE local file read — relevant for a crawler that
+vulnerable to PYSEC-2026-87 (XXE local file read, relevant for a crawler that
 parses untrusted markup), and `lxml-html-clean < 0.4.5` to PYSEC-2026-2614.
 `make install`, CI, and the Dockerfile therefore force-upgrade both packages
 past newspaper4k's cap after the normal install; newspaper4k works fine on
