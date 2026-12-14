@@ -27,12 +27,13 @@ def save_article(domain, article, published=None, sentiment=None):
     publisher may correct between crawls) is refreshed on re-crawl. The slug
     is generated once in Article.save() and kept stable after that.
     """
+    title = article.title[: Article._meta.get_field('title').max_length]
     language, _ = Language.objects.get_or_create(code=detect_language(article))
     atcl, _ = Article.objects.get_or_create(
-        url=article.url, defaults={'domain': domain, 'title': article.title}
+        url=article.url, defaults={'domain': domain, 'title': title}
     )
     atcl.domain = domain
-    atcl.title = article.title
+    atcl.title = title
     atcl.description = article.summary
     atcl.text = article.text
     atcl.html = article.html
