@@ -7,8 +7,7 @@ https://docs.djangoproject.com/en/5.2/topics/settings/
 import os
 from pathlib import Path
 
-# Build paths inside the project like this: BASE_DIR / "subdir".
-BASE_DIR = Path(__file__).resolve().parent.parent
+PACKAGE_DIR = Path(__file__).resolve().parent
 
 
 # Quick-start development settings - unsuitable for production
@@ -38,14 +37,14 @@ INSTALLED_APPS = [
     "django.contrib.messages",
     "django.contrib.staticfiles",
 
-    "apps.news",
-    "apps.people",
-    "apps.places",
-    "apps.streams",
-    "apps.objects",
-    "apps.domains",
-    "apps.analysis",
-    "apps.crawling",
+    "newslytics.news",
+    "newslytics.people",
+    "newslytics.places",
+    "newslytics.streams",
+    "newslytics.objects",
+    "newslytics.domains",
+    "newslytics.analysis",
+    "newslytics.crawling",
 
     "filer",
     "easy_thumbnails",
@@ -67,7 +66,7 @@ ROOT_URLCONF = "newslytics.urls"
 TEMPLATES = [
     {
         "BACKEND": "django.template.backends.django.DjangoTemplates",
-        "DIRS": [BASE_DIR / "newslytics" / "templates"],
+        "DIRS": [PACKAGE_DIR / "templates"],
         "APP_DIRS": True,
         "OPTIONS": {
             "context_processors": [
@@ -141,7 +140,9 @@ USE_TZ = True
 
 STATIC_URL = "/static/"
 
-STATIC_ROOT = BASE_DIR / "static"
+# Relative to the working directory, so an installed package doesn't write
+# into site-packages.
+STATIC_ROOT = Path(os.environ.get("DJANGO_STATIC_ROOT", "static")).resolve()
 
 # WhiteNoise serves STATIC_ROOT from the app process (used in the Docker
 # image, where no separate web server sits in front of gunicorn).
@@ -156,7 +157,7 @@ STORAGES = {
 
 MEDIA_URL = "/media/"
 
-MEDIA_ROOT = BASE_DIR / "media"
+MEDIA_ROOT = Path(os.environ.get("DJANGO_MEDIA_ROOT", "media")).resolve()
 
 
 # django-filer / easy-thumbnails

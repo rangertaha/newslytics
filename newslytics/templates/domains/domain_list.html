@@ -11,7 +11,7 @@
     {% if domain.title %}<span class="muted">— {{ domain.title }}</span>{% endif %}
   </li>
   {% empty %}
-  <li>No domains yet. Run <code>./manage.py load_domains data/domains.txt</code>.</li>
+  <li>No domains yet. Run <code>newslytics load_domains domains.txt</code>.</li>
   {% endfor %}
 </ul>
 {% endblock %}
