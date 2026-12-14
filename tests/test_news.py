@@ -1,3 +1,5 @@
+from datetime import UTC, datetime, timedelta
+
 from django.test import TestCase
 from django.urls import reverse
 
@@ -101,3 +103,26 @@ class ArticleViewTests(TestCase):
         response = self.client.get(article.get_absolute_url())
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, 'Body text.')
+
+
+class ArticleListPaginationTests(TestCase):
+    def test_newest_first_in_pages_of_50(self):
+        start = datetime(2026, 1, 1, tzinfo=UTC)
+        Article.objects.bulk_create(
+            Article(
+                url=f'https://example.com/{i}',
+                title=f'Story {i}',
+                slug=f'story-{i}',
+                published=start + timedelta(days=i),
+            )
+            for i in range(60)
+        )
+        Article.objects.create(url='https://example.com/undated', title='Undated')
+
+        first = self.client.get(reverse('news:list'))
+        self.assertEqual(len(first.context['object_list']), 50)
+        self.assertEqual(first.context['object_list'][0].title, 'Story 59')
+        self.assertContains(first, '?page=2')
+
+        last = self.client.get(reverse('news:list'), {'page': 2})
+        self.assertEqual(list(last.context['object_list'])[-1].title, 'Undated')
