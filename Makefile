@@ -28,8 +28,8 @@ typecheck:       ## Run mypy
 	uv run mypy
 
 audit:           ## Audit locked dependencies for known vulnerabilities
-	uv export --frozen --no-dev --no-emit-project --format requirements.txt -o .audit-requirements.txt
-	uv run pip-audit --strict -r .audit-requirements.txt; status=$$?; rm -f .audit-requirements.txt; exit $$status
+	uv export -q --locked --all-extras --all-groups --no-emit-project --format requirements-txt > .audit-requirements.txt
+	uvx pip-audit --strict --disable-pip -r .audit-requirements.txt; status=$$?; rm -f .audit-requirements.txt; exit $$status
 
 docs:            ## Build the docs into docs/_build/html
 	uv run sphinx-build -W -b html docs docs/_build/html

@@ -98,9 +98,10 @@ static/
 .ruff_cache/
 
 
-# mypy / pytest
+# mypy / pytest / pip-audit
 .mypy_cache/
 .pytest_cache/
+.audit-requirements.txt
 
 # Plans
 plans/
