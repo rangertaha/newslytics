@@ -1,8 +1,8 @@
 from django.test import TestCase
 from django.urls import reverse
 
-from .crawl import save_article
-from .models import Article, Feed, Language
+from newslytics.news.crawl import save_article
+from newslytics.news.models import Article, Feed, Language
 
 
 class ArticleModelTests(TestCase):

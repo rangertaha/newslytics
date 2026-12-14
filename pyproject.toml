@@ -101,7 +101,13 @@ quote-style = "single"
 DJANGO_SETTINGS_MODULE = "newslytics.settings"
 testpaths = ["tests"]
 addopts = "-ra"
-filterwarnings = ["error::DeprecationWarning"]
+filterwarnings = [
+    "error::DeprecationWarning",
+    # WhiteNoise warns when collectstatic hasn't been run.
+    "ignore:No directory at:UserWarning",
+    # vaderSentiment 3.3.2 (latest) loads its lexicon with codecs.open().
+    "ignore:codecs.open\\(\\) is deprecated:DeprecationWarning",
+]
 
 [tool.coverage.run]
 source = ["newslytics"]
