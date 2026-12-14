@@ -1,134 +1,127 @@
 # Newslytics
 
 [![CI](https://github.com/rangertaha/newslytics/actions/workflows/ci.yml/badge.svg)](https://github.com/rangertaha/newslytics/actions/workflows/ci.yml)
-[![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-blue)](https://www.python.org/)
-[![Django 5.2 LTS](https://img.shields.io/badge/django-5.2%20LTS-092e20)](https://www.djangoproject.com/)
-[![License: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
+[![Coverage](https://img.shields.io/endpoint?url=https://rangertaha.github.io/newslytics/coverage.json)](https://github.com/rangertaha/newslytics/actions/workflows/pages.yml)
+[![PyPI](https://img.shields.io/pypi/v/newslytics)](https://pypi.org/project/newslytics/)
+[![Python](https://img.shields.io/pypi/pyversions/newslytics)](https://pypi.org/project/newslytics/)
+[![Docs](https://img.shields.io/badge/docs-github%20pages-blue)](https://rangertaha.github.io/newslytics/)
+[![Docker](https://img.shields.io/docker/v/rangertaha/newslytics?label=docker&sort=semver)](https://hub.docker.com/r/rangertaha/newslytics)
+[![License](https://img.shields.io/github/license/rangertaha/newslytics)](https://github.com/rangertaha/newslytics/blob/master/LICENSE)
 
-A Django application for crawling news sites and analyzing what they publish.
-It discovers RSS feeds, downloads and parses articles, extracts authors and
-language, scores sentiment, and gives you a browsable UI plus the Django admin
-over all of it.
+A Django project for crawling news sites and analyzing what they publish.
 
-## How it works
+It discovers RSS feeds, downloads and parses articles with
+[newspaper4k](https://github.com/AndyTheFactory/newspaper4k), extracts authors
+and language, scores sentiment with VADER, and gives you a small web UI plus
+the Django admin over all of it.
 
-1. Load domains: seed the database with news-site domains from a text file.
-2. Discover feeds: crawl each domain for RSS/Atom feed URLs.
-3. Fetch articles: pull feed entries and full articles
-   ([newspaper4k](https://github.com/AndyTheFactory/newspaper4k)), extracting
-   title, text, authors, publish date, and language.
-4. Analyze: score article sentiment with VADER.
-5. Browse: explore articles, domains, people, and crawl history in the web
-   UI or the admin.
+* Load news-site domains from a text file
+* Find the RSS and Atom feeds on each domain
+* Fetch articles from the feeds or by crawling the domains
+* Score article sentiment
+* Browse articles, domains, people and crawl history
 
-## Apps
-
-| App        | Purpose                                                              |
-| ---------- | -------------------------------------------------------------------- |
-| `news`     | Articles, RSS feeds, and languages                                    |
-| `domains`  | News-site domains and their metadata                                  |
-| `people`   | Authors and their social accounts                                     |
-| `places`   | Locations mentioned in coverage                                       |
-| `objects`  | Generic "things" referenced by articles                               |
-| `crawling` | Crawl runs, results, and domain groups                                |
-| `analysis` | Analysis commands (sentiment scoring)                                 |
-| `streams`  | Real-time stream channels (dormant, the Satori service was shut down)|
+Docs: https://rangertaha.github.io/newslytics/
 
 ## Requirements
 
-- Python 3.10+
-- PostgreSQL (required, several models use `ArrayField`)
+* Python 3.12+
+* [PostgreSQL](https://www.postgresql.org/) (several models use `ArrayField`)
 
-## Quickstart
+## Installation
 
-```sh
-# Postgres (skip if you already have one; see environment variables below)
-make db
-
-# Virtualenv + dependencies (includes a security override, see below)
-make install
-
-# NLTK data used by article summarization
-make nltk-data
-
-# Set up the schema and an admin user
-make migrate
-.venv/bin/python manage.py createsuperuser
-
-# Run it
-make run    # http://127.0.0.1:8000/
+```bash
+pip install newslytics
 ```
 
-### Environment variables
+This installs a `newslytics` command that runs the Django management commands
+(`manage.py` does the same in a checkout). Create the tables and an admin
+user, then start the server:
 
-| Variable               | Default                 | Purpose                          |
-| ---------------------- | ----------------------- | -------------------------------- |
-| `DJANGO_SECRET_KEY`    | insecure dev key        | Set a real one in production     |
-| `DJANGO_DEBUG`         | `True`                  | Set to `0`/`false` in production |
-| `DJANGO_ALLOWED_HOSTS` | empty (comma-separated) | Required when `DEBUG` is off     |
-| `POSTGRES_DB`          | `newslytics`            | Database name                    |
-| `POSTGRES_USER`        | `newslytics`            | Database user                    |
-| `POSTGRES_PASSWORD`    | `newslytics`            | Database password                |
-| `POSTGRES_HOST`        | `localhost`             | Database host                    |
-| `POSTGRES_PORT`        | (default)               | Database port                    |
-
-## Crawling pipeline
-
-```sh
-# 1. Seed domains from a file (one URL per line; see data/)
-./manage.py load_domains data/domains.txt
-
-# 2. Discover RSS feeds on each domain
-./manage.py crawl_feeds
-
-# 3. Fetch articles from the discovered feeds
-./manage.py get_feed_items
-
-# 4. Or crawl domains for articles directly
-./manage.py crawl_articles      # crawls domains not yet marked valid
-./manage.py crawl_domains       # re-crawls domains already marked valid
-
-# 5. Score sentiment for stored articles
-./manage.py sentiment
+```bash
+export POSTGRES_HOST=localhost POSTGRES_USER=newslytics POSTGRES_PASSWORD=newslytics
+newslytics migrate
+newslytics createsuperuser
+newslytics runserver    # http://127.0.0.1:8000/
 ```
 
-Other commands: `clean_domains` (resolve redirects for a site list),
-`export_domains` / `export_feeds` (dump URLs to stdout), `rank` and
-`create_crawling_groups` (stubs for future work). Sample inputs live in
-`data/`.
+Article summaries need NLTK's punkt data:
 
-## Development
-
-```sh
-make test     # test suite (needs Postgres, e.g. `make db`)
-make lint     # ruff
-make audit    # pip-audit against the installed environment
-make lock     # re-pin requirements.lock.txt
+```bash
+python -m nltk.downloader punkt punkt_tab
 ```
 
 ## Docker
 
-```sh
-make docker-build
+The image runs gunicorn on port 8000 with `DJANGO_DEBUG=0`. Uploaded images go
+in the `/data` volume; with debug off Django doesn't serve them, so put a web
+server in front for `/media/`:
+
+```bash
 docker run --rm -p 8000:8000 \
-  -e DJANGO_SECRET_KEY=change-me -e DJANGO_DEBUG=0 \
-  -e DJANGO_ALLOWED_HOSTS=localhost -e POSTGRES_HOST=host.docker.internal \
-  newslytics
+  -e DJANGO_SECRET_KEY=change-me -e DJANGO_ALLOWED_HOSTS=localhost \
+  -e POSTGRES_HOST=db.example.com -v newslytics:/data \
+  rangertaha/newslytics
 ```
 
-The image defaults to `DJANGO_DEBUG=0` and serves static files itself via
-WhiteNoise; you must provide `DJANGO_SECRET_KEY` and `DJANGO_ALLOWED_HOSTS`.
+Any command runs in the same image, for example
+`docker run --rm -e POSTGRES_HOST=db.example.com rangertaha/newslytics newslytics migrate`.
 
-## Security note
+## Usage
 
-`newspaper4k` currently pins `lxml < 6`, but lxml releases before 6.1 are
-vulnerable to PYSEC-2026-87 (XXE local file read, relevant for a crawler that
-parses untrusted markup), and `lxml-html-clean < 0.4.5` to PYSEC-2026-2614.
-`make install`, CI, and the Dockerfile therefore force-upgrade both packages
-past newspaper4k's cap after the normal install; newspaper4k works fine on
-lxml 6.x, and pip's resolver warning about it is expected. Drop the override
-once newspaper4k allows lxml ≥ 6.
+Seed domains from a file with one URL per line
+([data/](https://github.com/rangertaha/newslytics/tree/master/data) has sample lists):
+
+```bash
+newslytics load_domains domains.txt
+```
+
+Find the feeds on each new domain, then fetch their articles:
+
+```bash
+newslytics crawl_feeds
+newslytics get_feed_items
+```
+
+Or crawl the domains for articles directly, and score sentiment:
+
+```bash
+newslytics crawl_articles    # domains not yet marked valid
+newslytics crawl_domains     # domains already marked valid
+newslytics sentiment
+```
+
+Other commands: `clean_domains` (follow redirects for a list of bare site
+names and save them), `export_domains` and `export_feeds` (print URLs).
+
+## Configuration
+
+Settings come from environment variables:
+
+* `DJANGO_SECRET_KEY`: set a real one in production
+* `DJANGO_DEBUG`: defaults to `True`, set `0` in production
+* `DJANGO_ALLOWED_HOSTS`: comma-separated, required when debug is off
+* `DJANGO_STATIC_ROOT`, `DJANGO_MEDIA_ROOT`: default to `static` and `media` in the working directory
+* `POSTGRES_DB`, `POSTGRES_USER`, `POSTGRES_PASSWORD`: default to `newslytics`
+* `POSTGRES_HOST`, `POSTGRES_PORT`: default to `localhost` and the driver's port
+
+## Development
+
+With [uv](https://docs.astral.sh/uv/) and Docker:
+
+```bash
+make db        # Postgres in Docker
+make install   # uv sync into .venv
+make test      # pytest with coverage
+make lint      # ruff
+make docs      # Sphinx
+```
+
+## TODO
+
+* `rank` and `create_crawling_groups` are stubs
+* Replace the Satori live streams (`live_news`, `live_rss`) with another source
 
 ## License
 
-[MIT](LICENSE)
+[MIT](https://github.com/rangertaha/newslytics/blob/master/LICENSE)
