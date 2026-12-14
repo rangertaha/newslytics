@@ -1,13 +1,123 @@
+[build-system]
+requires = ["hatchling>=1.27"]
+build-backend = "hatchling.build"
+
+[project]
+name = "newslytics"
+dynamic = ["version"]
+description = "Django project for crawling news sites and analyzing what they publish."
+readme = "README.md"
+requires-python = ">=3.12"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "Rangertaha", email = "rangertaha@gmail.com" }]
+keywords = ["news", "crawler", "rss", "sentiment", "django"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Environment :: Web Environment",
+    "Framework :: Django",
+    "Framework :: Django :: 5.2",
+    "Intended Audience :: Developers",
+    "Intended Audience :: Science/Research",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3 :: Only",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Topic :: Internet :: WWW/HTTP :: Indexing/Search",
+    "Topic :: Text Processing :: Linguistic",
+]
+dependencies = [
+    "Django>=5.2.20,<6",
+    "psycopg[binary]>=3.3.10",
+    "django-filer>=3.6",
+    "easy-thumbnails>=2.10.1",
+    "Pillow>=12.3",
+    "newspaper4k[nlp]>=0.9.6.1",
+    "beautifulsoup4>=4.15",
+    "lxml>=6.2.1",
+    "lxml-html-clean>=0.4.7",
+    "feedparser>=6.0.14",
+    "tldextract>=5.4",
+    "langdetect>=1.0.9",
+    "vaderSentiment>=3.3.2",
+    "gunicorn>=27.0.1",
+    "whitenoise>=6.12",
+]
+
+[project.optional-dependencies]
+docs = [
+    "sphinx>=8.2",
+    "furo>=2025.12.19",
+    "myst-parser>=4.0",
+]
+
+[project.scripts]
+newslytics = "newslytics.__main__:main"
+
+[project.urls]
+Homepage = "https://github.com/rangertaha/newslytics"
+Documentation = "https://rangertaha.github.io/newslytics/"
+Repository = "https://github.com/rangertaha/newslytics"
+Issues = "https://github.com/rangertaha/newslytics/issues"
+Changelog = "https://github.com/rangertaha/newslytics/blob/master/CHANGELOG.md"
+
+[dependency-groups]
+dev = [
+    "pytest>=9.2",
+    "pytest-django>=4.14",
+    "pytest-cov>=7.1",
+    "mypy>=2.4",
+    "django-stubs>=5.2.9,<6",
+    "ruff>=0.17.7",
+    "pip-audit>=2.10.1",
+]
+
+[tool.hatch.version]
+path = "newslytics/__init__.py"
+
+[tool.hatch.build.targets.sdist]
+include = ["/newslytics", "/tests", "/CHANGELOG.md", "/LICENSE", "/README.md"]
+
+[tool.hatch.build.targets.wheel]
+packages = ["newslytics"]
+
 [tool.ruff]
 line-length = 100
-target-version = "py310"
-exclude = ["*/migrations/*"]
+target-version = "py312"
+extend-exclude = ["*/migrations/*"]
 
 [tool.ruff.lint]
-select = ["E", "F", "W", "I"]
+select = ["E", "F", "W", "I", "B", "UP"]
 
 [tool.ruff.lint.isort]
-known-first-party = ["apps", "newslytics"]
+known-first-party = ["newslytics"]
 
 [tool.ruff.format]
 quote-style = "single"
+
+[tool.pytest.ini_options]
+DJANGO_SETTINGS_MODULE = "newslytics.settings"
+testpaths = ["tests"]
+addopts = "-ra"
+filterwarnings = ["error::DeprecationWarning"]
+
+[tool.coverage.run]
+source = ["newslytics"]
+omit = ["*/migrations/*", "newslytics/wsgi.py"]
+
+[tool.coverage.report]
+fail_under = 80
+show_missing = true
+skip_covered = true
+
+[tool.mypy]
+python_version = "3.12"
+packages = ["newslytics"]
+plugins = ["mypy_django_plugin.main"]
+ignore_missing_imports = true
+exclude = ["/migrations/"]
+
+[tool.django-stubs]
+django_settings_module = "newslytics.settings"

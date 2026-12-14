@@ -1,24 +1,24 @@
-FROM python:3.12-slim
+FROM python:3.13-slim AS build
+WORKDIR /src
+RUN pip install --no-cache-dir uv
+COPY pyproject.toml uv.lock README.md LICENSE ./
+COPY newslytics ./newslytics
+RUN uv export --frozen --no-dev --no-emit-project -o requirements.txt \
+    && pip install --no-cache-dir --prefix=/install -r requirements.txt \
+    && pip install --no-cache-dir --prefix=/install --no-deps .
 
-# Production defaults: DEBUG off; DJANGO_SECRET_KEY and DJANGO_ALLOWED_HOSTS
-# must be provided at runtime. Static files are served by WhiteNoise.
+FROM python:3.13-slim
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
-    DJANGO_DEBUG=0
-
-WORKDIR /app
-
-COPY requirements.txt requirements.lock.txt ./
-RUN pip install --no-cache-dir -r requirements.txt \
-    # Security override past newspaper4k's lxml<6 cap (see requirements.txt)
-    && pip install --no-cache-dir -U "lxml>=6.1.1" "lxml-html-clean>=0.4.5" \
-    && python -m nltk.downloader -d /usr/local/share/nltk_data punkt punkt_tab
-
-COPY . .
-
-RUN DJANGO_SECRET_KEY=collectstatic-placeholder \
-    python manage.py collectstatic --noinput
-
+    DJANGO_DEBUG=0 \
+    DJANGO_STATIC_ROOT=/app/static \
+    DJANGO_MEDIA_ROOT=/data/media
+COPY --from=build /install /usr/local
+RUN python -m nltk.downloader -q -d /usr/local/share/nltk_data punkt punkt_tab \
+    && DJANGO_SECRET_KEY=collectstatic newslytics collectstatic --noinput -v 0 \
+    && useradd --system --uid 10001 --home-dir /data --create-home newslytics
+USER newslytics
+WORKDIR /data
 EXPOSE 8000
-
+VOLUME ["/data"]
 CMD ["gunicorn", "newslytics.wsgi:application", "--bind", "0.0.0.0:8000", "--workers", "3"]

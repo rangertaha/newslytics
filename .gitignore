@@ -97,3 +97,12 @@ static/
 # Ruff
 .ruff_cache/
 
+
+# mypy / pytest
+.mypy_cache/
+.pytest_cache/
+
+# Plans
+plans/
+PLAN.md
+*.plan.md
