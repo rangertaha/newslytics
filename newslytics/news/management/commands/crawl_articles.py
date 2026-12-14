@@ -33,8 +33,8 @@ class Command(BaseCommand):
                 article.nlp()
                 if article.summary and article.title:
                     atcl = save_article(
-                        domain, article,
-                        sentiment=self.analyzer.polarity_scores(article.text))
+                        domain, article, sentiment=self.analyzer.polarity_scores(article.text)
+                    )
                     domain.writers.add(*atcl.authors.all())
                     self.stdout.write(atcl.title)
                     crawling.count = crawling.count + 1

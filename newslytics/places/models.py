@@ -23,7 +23,8 @@ class Place(models.Model):
         taken = set(
             Place.objects.exclude(pk=self.pk)
             .filter(slug__startswith=base)
-            .values_list('slug', flat=True))
+            .values_list('slug', flat=True)
+        )
         slug = base
         suffix = 2
         while slug in taken:

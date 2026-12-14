@@ -10,8 +10,7 @@ class Command(BaseCommand):
     help = 'Load domains from file'
 
     def add_arguments(self, parser):
-        parser.add_argument('file', nargs='+', type=str,
-                            default='data/domains.txt')
+        parser.add_argument('file', nargs='+', type=str, default='data/domains.txt')
 
     def handle(self, *args, **options):
         for lpath in options.get('file'):
@@ -32,7 +31,7 @@ class Command(BaseCommand):
                                 sub=d.subdomain,
                                 domain=d.domain,
                                 suffix=d.suffix,
-                                url=url)
+                                url=url,
+                            )
                         except Exception as e:
-                            self.stdout.write(
-                                self.style.ERROR(f'Error: {e}'))
+                            self.stdout.write(self.style.ERROR(f'Error: {e}'))

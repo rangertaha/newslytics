@@ -12,8 +12,7 @@ class Command(BaseCommand):
     help = 'Clean domains from file and output to stdout'
 
     def add_arguments(self, parser):
-        parser.add_argument('file', nargs='+', type=str,
-                            default='data/sites.txt')
+        parser.add_argument('file', nargs='+', type=str, default='data/sites.txt')
 
     def handle(self, *args, **options):
         for lpath in options.get('file'):
@@ -26,8 +25,7 @@ class Command(BaseCommand):
                         url = 'http://' + line
 
                         try:
-                            opener = urllib.request.build_opener(
-                                urllib.request.HTTPRedirectHandler)
+                            opener = urllib.request.build_opener(urllib.request.HTTPRedirectHandler)
                             response = opener.open(url)
 
                             proto = 'http'
@@ -41,10 +39,10 @@ class Command(BaseCommand):
                                 domain=d.domain,
                                 suffix=d.suffix,
                                 url=response.url,
-                                valid=True)
+                                valid=True,
+                            )
 
-                            self.stdout.write(
-                                self.style.SUCCESS(f'{dobj.url}'))
+                            self.stdout.write(self.style.SUCCESS(f'{dobj.url}'))
                             time.sleep(0.5)
                         except Exception as e:
                             self.stderr.write(str(e))

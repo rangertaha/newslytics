@@ -1,4 +1,3 @@
-
 from django.contrib import admin
 
 from .models import Article, Feed, Language
@@ -8,7 +7,9 @@ from .models import Article, Feed, Language
 class ArticleAdmin(admin.ModelAdmin):
     list_display = ('published', 'title', 'valid')
     list_display_links = ('published', 'title')
-    prepopulated_fields = {'slug': ('title',), }
+    prepopulated_fields = {
+        'slug': ('title',),
+    }
     list_select_related = ('language', 'thumb')
     raw_id_fields = ('authors', 'things', 'people')
     search_fields = ('title', 'description', 'url', 'text', 'html')

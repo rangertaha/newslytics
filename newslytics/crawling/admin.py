@@ -1,4 +1,3 @@
-
 from django.contrib import admin
 
 # Register your models here.
@@ -13,6 +12,6 @@ class CrawlAdmin(admin.ModelAdmin):
 
 @admin.register(Group)
 class GroupsAdmin(admin.ModelAdmin):
-    list_display = ('title', )
-    list_display_links = ('title', )
-    raw_id_fields = ('domains', )
+    list_display = ('title',)
+    list_display_links = ('title',)
+    raw_id_fields = ('domains',)

@@ -1,4 +1,5 @@
 """Smoke tests: every wired-up list page renders."""
+
 from django.test import TestCase
 from django.urls import reverse
 
