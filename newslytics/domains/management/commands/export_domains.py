@@ -10,7 +10,7 @@ class Command(BaseCommand):
         for feed in Domain.objects.all():
             if feed.sub:
                 self.stdout.write(
-                    self.style.SUCCESS(f'{feed.proto}://{feed.sub}.{feed.domain}.{feed.suffix}'))
+                    self.style.SUCCESS(f'{feed.proto}://{feed.sub}.{feed.domain}.{feed.suffix}')
+                )
             else:
-                self.stdout.write(
-                    self.style.SUCCESS(f'{feed.proto}://{feed.domain}.{feed.suffix}'))
+                self.stdout.write(self.style.SUCCESS(f'{feed.proto}://{feed.domain}.{feed.suffix}'))

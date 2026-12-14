@@ -10,6 +10,6 @@ class Command(BaseCommand):
     def handle(self, *args, **options):
         raise CommandError(
             "The 'newsapi' Satori channel is no longer available. "
-            "Satori (open-data.api.satori.com) was discontinued; wire up a "
-            "replacement pub/sub source before re-enabling this command."
+            'Satori (open-data.api.satori.com) was discontinued; wire up a '
+            'replacement pub/sub source before re-enabling this command.'
         )

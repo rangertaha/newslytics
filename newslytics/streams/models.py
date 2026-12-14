@@ -2,8 +2,7 @@ from django.db import models
 
 
 class Channel(models.Model):
-    endpoint = models.CharField(
-        max_length=60, default='wss://open-data.api.satori.com')
+    endpoint = models.CharField(max_length=60, default='wss://open-data.api.satori.com')
     name = models.CharField(max_length=30, blank=True, null=True)
     appkey = models.CharField(max_length=130, blank=True, null=True)
 

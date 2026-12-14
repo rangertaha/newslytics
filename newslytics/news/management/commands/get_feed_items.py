@@ -20,8 +20,7 @@ class Command(BaseCommand):
             d = feedparser.parse(feed.url)
             for entry in d.entries:
                 # Entries without a pubDate have no published_parsed at all.
-                self.crawl(url=entry.link,
-                           published=entry.get('published_parsed'))
+                self.crawl(url=entry.link, published=entry.get('published_parsed'))
 
     def crawl(self, url=None, published=None):
         try:
@@ -31,8 +30,7 @@ class Command(BaseCommand):
             self.stderr.write(f'{url}: {e}')
             return
         domain = self._domain(article)
-        atcl = save_article(domain, article,
-                            published=self._published(published))
+        atcl = save_article(domain, article, published=self._published(published))
         self.stdout.write(atcl.url)
 
     def _published(self, published):
@@ -42,6 +40,5 @@ class Command(BaseCommand):
 
     def _domain(self, article):
         d = tldextract.extract(article.url)
-        domain, _ = Domain.objects.get_or_create(
-            sub=d.subdomain, domain=d.domain, suffix=d.suffix)
+        domain, _ = Domain.objects.get_or_create(sub=d.subdomain, domain=d.domain, suffix=d.suffix)
         return domain

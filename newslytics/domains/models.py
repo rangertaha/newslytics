@@ -8,8 +8,8 @@ class Domain(models.Model):
         ('https', 'https'),
     )
     proto = models.CharField(
-        max_length=5, choices=PROTO_CHOICES, default='https',
-        blank=True, null=True)
+        max_length=5, choices=PROTO_CHOICES, default='https', blank=True, null=True
+    )
     sub = models.CharField(max_length=30, blank=True, null=True)
     domain = models.CharField(max_length=100)
     suffix = models.CharField(max_length=30, blank=True)

@@ -1,4 +1,5 @@
 """Shared article-ingestion helpers used by the crawl management commands."""
+
 from langdetect import detect
 from langdetect.lang_detect_exception import LangDetectException
 
@@ -24,8 +25,8 @@ def save_article(domain, article, published=None, sentiment=None):
     """
     language, _ = Language.objects.get_or_create(code=detect_language(article))
     atcl, _ = Article.objects.get_or_create(
-        url=article.url,
-        defaults={'domain': domain, 'title': article.title})
+        url=article.url, defaults={'domain': domain, 'title': article.title}
+    )
     atcl.domain = domain
     atcl.title = article.title
     atcl.description = article.summary

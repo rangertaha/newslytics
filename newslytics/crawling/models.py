@@ -9,8 +9,7 @@ class Crawl(models.Model):
         ('feed:urls', 'Feed URLs'),
         ('feed:entries', 'Feed Entries'),
     )
-    otype = models.CharField(
-        max_length=30, choices=TYPE_CHOICES, blank=True, null=True)
+    otype = models.CharField(max_length=30, choices=TYPE_CHOICES, blank=True, null=True)
     domain = models.ForeignKey(Domain, on_delete=models.CASCADE, blank=True)
     created = models.DateTimeField(auto_now_add=True)
     duration = models.DurationField(blank=True, null=True)

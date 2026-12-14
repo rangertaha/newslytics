@@ -7,30 +7,26 @@ from .models import Article, Feed, Language
 
 class ArticleModelTests(TestCase):
     def test_slug_generated_from_title(self):
-        article = Article.objects.create(
-            url='https://example.com/a', title='Breaking News Today')
+        article = Article.objects.create(url='https://example.com/a', title='Breaking News Today')
         self.assertEqual(article.slug, 'breaking-news-today')
 
     def test_slug_preserved_on_resave(self):
         article = Article.objects.create(
-            url='https://example.com/a', title='Original Title',
-            slug='custom-slug')
+            url='https://example.com/a', title='Original Title', slug='custom-slug'
+        )
         article.title = 'Changed Title'
         article.save()
         article.refresh_from_db()
         self.assertEqual(article.slug, 'custom-slug')
 
     def test_duplicate_titles_get_unique_slugs(self):
-        first = Article.objects.create(
-            url='https://example.com/a', title='Same Title')
-        second = Article.objects.create(
-            url='https://example.com/b', title='Same Title')
+        first = Article.objects.create(url='https://example.com/a', title='Same Title')
+        second = Article.objects.create(url='https://example.com/b', title='Same Title')
         self.assertEqual(first.slug, 'same-title')
         self.assertEqual(second.slug, 'same-title-2')
 
     def test_get_absolute_url(self):
-        article = Article.objects.create(
-            url='https://example.com/a', title='Some Story')
+        article = Article.objects.create(url='https://example.com/a', title='Some Story')
         self.assertEqual(article.get_absolute_url(), '/news/some-story/')
 
 
@@ -85,7 +81,8 @@ class ArticleViewTests(TestCase):
 
     def test_detail_view(self):
         article = Article.objects.create(
-            url='https://example.com/a', title='Story One', text='Body text.')
+            url='https://example.com/a', title='Story One', text='Body text.'
+        )
         response = self.client.get(article.get_absolute_url())
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, 'Body text.')

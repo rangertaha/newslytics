@@ -16,8 +16,7 @@ class Command(BaseCommand):
             try:
                 paper = newspaper.build(domain.url, memoize_articles=True)
                 for feed_url in paper.feed_urls():
-                    feed, created = Feed.objects.get_or_create(
-                        url=feed_url, domain=domain)
+                    feed, created = Feed.objects.get_or_create(url=feed_url, domain=domain)
                     if feed:
                         crawling.count = crawling.count + 1
                 self.stdout.write(domain.url)
