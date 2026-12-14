@@ -1,6 +1,6 @@
 from django.test import TestCase
 
-from .models import Place
+from newslytics.places.models import Place
 
 
 class PlaceModelTests(TestCase):

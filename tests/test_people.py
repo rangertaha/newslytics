@@ -1,6 +1,6 @@
 from django.test import TestCase
 
-from .models import Person
+from newslytics.people.models import Person
 
 
 class PersonModelTests(TestCase):
