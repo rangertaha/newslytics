@@ -13,7 +13,7 @@ class Command(BaseCommand):
 
     def _articles(self):
         for article in Article.objects.all():
-            vs = self.analyzer.polarity_scores(article.text)
+            vs = self.analyzer.polarity_scores(article.text or '')
             article.sentiment = vs
             article.save()
             self.stdout.write(str(vs))
