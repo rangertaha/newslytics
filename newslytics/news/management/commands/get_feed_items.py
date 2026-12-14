@@ -1,5 +1,4 @@
-from datetime import datetime
-from time import mktime
+from datetime import UTC, datetime
 
 import feedparser
 import newspaper
@@ -34,8 +33,9 @@ class Command(BaseCommand):
         self.stdout.write(atcl.url)
 
     def _published(self, published):
+        # feedparser normalizes dates to a UTC struct_time.
         if published:
-            return datetime.fromtimestamp(mktime(published))
+            return datetime(*published[:6], tzinfo=UTC)
         return None
 
     def _domain(self, article):
