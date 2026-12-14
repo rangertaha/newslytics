@@ -10,7 +10,7 @@ class Language(models.Model):
     name = models.CharField(max_length=30, blank=True)
 
     def __str__(self):
-        return self.name
+        return self.name or self.code
 
 
 class Article(models.Model):
