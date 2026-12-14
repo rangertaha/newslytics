@@ -41,6 +41,11 @@ class LanguageModelTests(TestCase):
         language.refresh_from_db()
         self.assertEqual(language.code, 'zh-cn')
 
+    def test_str_falls_back_to_code(self):
+        # Crawls only set the code, which left the admin showing blank languages.
+        self.assertEqual(str(Language(code='de')), 'de')
+        self.assertEqual(str(Language(code='de', name='German')), 'German')
+
 
 class FakeParsedArticle:
     """Duck-typed stand-in for a parsed newspaper.Article."""
