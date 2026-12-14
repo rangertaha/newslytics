@@ -2,6 +2,7 @@
 
 import newspaper
 from bs4 import BeautifulSoup
+from django.utils import timezone
 from langdetect import detect
 from langdetect.lang_detect_exception import LangDetectException
 
@@ -54,6 +55,7 @@ def crawl_domain(domain, *, memoize, analyzer=None, stdout=None, stderr=None):
     skipped; an error building the source is stored on the returned Crawl.
     """
     crawl = Crawl.objects.create(domain=domain, otype='article', count=0)
+    started = timezone.now()
     try:
         paper = newspaper.build(domain.url, memoize_articles=memoize)
         for article in paper.articles:
@@ -72,6 +74,7 @@ def crawl_domain(domain, *, memoize, analyzer=None, stdout=None, stderr=None):
         crawl.error = str(e)
         if stderr:
             stderr.write(f'{domain.url}: {e}')
+    crawl.duration = timezone.now() - started
     crawl.save()
     return crawl
 
