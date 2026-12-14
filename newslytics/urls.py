@@ -11,13 +11,13 @@ from django.views.generic import RedirectView
 urlpatterns = [
     path('', RedirectView.as_view(pattern_name='news:list', permanent=False)),
     path('admin/', admin.site.urls),
-    path('crawling/', include('apps.crawling.urls')),
-    path('domains/', include('apps.domains.urls')),
-    path('news/', include('apps.news.urls')),
-    path('objects/', include('apps.objects.urls')),
-    path('people/', include('apps.people.urls')),
-    path('places/', include('apps.places.urls')),
-    path('streams/', include('apps.streams.urls')),
+    path('crawling/', include('newslytics.crawling.urls')),
+    path('domains/', include('newslytics.domains.urls')),
+    path('news/', include('newslytics.news.urls')),
+    path('objects/', include('newslytics.objects.urls')),
+    path('people/', include('newslytics.people.urls')),
+    path('places/', include('newslytics.places.urls')),
+    path('streams/', include('newslytics.streams.urls')),
 ]
 
 if settings.DEBUG:
