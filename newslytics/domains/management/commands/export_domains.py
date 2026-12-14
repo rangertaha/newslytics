@@ -4,13 +4,8 @@ from newslytics.domains.models import Domain
 
 
 class Command(BaseCommand):
-    help = 'Output RSS feed urls'
+    help = 'Output domain urls'
 
     def handle(self, *args, **options):
-        for feed in Domain.objects.all():
-            if feed.sub:
-                self.stdout.write(
-                    self.style.SUCCESS(f'{feed.proto}://{feed.sub}.{feed.domain}.{feed.suffix}')
-                )
-            else:
-                self.stdout.write(self.style.SUCCESS(f'{feed.proto}://{feed.domain}.{feed.suffix}'))
+        for domain in Domain.objects.all():
+            self.stdout.write(f'{domain.proto or "https"}://{domain.hostname()}')

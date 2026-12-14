@@ -25,4 +25,7 @@ class Domain(models.Model):
     writers = models.ManyToManyField('people.Person', blank=True)
 
     def __str__(self):
-        return f'{self.sub}.{self.domain}.{self.suffix}'
+        return self.hostname()
+
+    def hostname(self):
+        return '.'.join(p for p in (self.sub, self.domain, self.suffix) if p)
