@@ -24,3 +24,10 @@ class ListPageSmokeTests(TestCase):
             with self.subTest(route=route):
                 response = self.client.get(reverse(route))
                 self.assertEqual(response.status_code, 200)
+
+
+class AdminBrandingTests(TestCase):
+    def test_login_page_title(self):
+        response = self.client.get(reverse('admin:login'))
+        self.assertContains(response, '<title>Log in | Newslytics</title>', html=True)
+        self.assertContains(response, 'Newslytics Administration')
