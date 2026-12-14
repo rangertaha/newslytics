@@ -15,7 +15,7 @@ class Language(models.Model):
 
 class Article(models.Model):
     slug = models.SlugField(max_length=250, unique=True, blank=True)
-    url = models.URLField(max_length=250, unique=True)
+    url = models.URLField(max_length=2000, unique=True)
     title = models.CharField(max_length=250)
     description = models.TextField(blank=True, null=True)
     text = models.TextField(blank=True, null=True)
@@ -64,7 +64,7 @@ class Feed(models.Model):
     domain = models.ForeignKey(
         'domains.Domain', related_name='feeds', on_delete=models.CASCADE, blank=True, null=True
     )
-    url = models.URLField(max_length=250, blank=False, null=True)
+    url = models.URLField(max_length=2000, blank=False, null=True)
     valid = models.BooleanField(default=True)
 
     def __str__(self):

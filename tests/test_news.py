@@ -76,6 +76,16 @@ class SaveArticleTests(TestCase):
         self.assertEqual(atcl.title, 'Corrected Title')
         self.assertEqual(atcl.slug, 'crawled-title')
 
+    def test_long_url_and_title(self):
+        # Both used to overflow varchar(250) and abort the crawl.
+        parsed = FakeParsedArticle()
+        parsed.url = 'https://example.com/' + 'a' * 400
+        parsed.title = 'Long ' * 80
+        atcl = save_article(None, parsed)
+        atcl.refresh_from_db()
+        self.assertEqual(atcl.url, parsed.url)
+        self.assertEqual(atcl.title, parsed.title[:250])
+
 
 class ArticleViewTests(TestCase):
     def test_list_view(self):
