@@ -67,3 +67,10 @@ def test_sentiment_scored_with_analyzer(monkeypatch, domain):
     monkeypatch.setattr(crawl.newspaper, 'build', build_returning(source))
     crawl.crawl_domain(domain, memoize=True, analyzer=SentimentIntensityAnalyzer())
     assert Article.objects.get().sentiment['compound'] > 0
+
+
+def test_crawl_records_duration(monkeypatch, domain):
+    monkeypatch.setattr(crawl.newspaper, 'build', build_returning(FakeSource([FakeArticle()])))
+    result = crawl.crawl_domain(domain, memoize=True)
+    result.refresh_from_db()
+    assert result.duration is not None
