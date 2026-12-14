@@ -9,6 +9,9 @@ from django.contrib import admin
 from django.urls import include, path
 from django.views.generic import RedirectView
 
+admin.site.site_header = 'Newslytics Administration'
+admin.site.site_title = 'Newslytics'
+
 urlpatterns = [
     path('', RedirectView.as_view(pattern_name='news:list', permanent=False)),
     path('admin/', admin.site.urls),
