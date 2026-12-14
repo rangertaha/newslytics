@@ -14,10 +14,11 @@ class Command(BaseCommand):
     help = 'Get feed items'
 
     def handle(self, *args, **options):
-        feeds = Feed.objects.all()
-        for feed in feeds:
+        for feed in Feed.objects.filter(valid=True, url__isnull=False).exclude(url=''):
             d = feedparser.parse(feed.url)
             for entry in d.entries:
+                if not entry.get('link'):
+                    continue
                 # Entries without a pubDate have no published_parsed at all.
                 self.crawl(url=entry.link, published=entry.get('published_parsed'))
 
